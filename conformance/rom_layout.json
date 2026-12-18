@@ -1,0 +1,15 @@
+{
+  "map_revision": 2,
+  "base": "0xFFE00000",
+  "end_inclusive": "0xFFFFFFFF",
+  "reset_pc": "0xFFE00000",
+  "capacity_bytes": 2097152,
+  "planning_budgets_kib": {
+    "monitor": 128,
+    "kernel": 384,
+    "flint": 768,
+    "services": 512,
+    "libraries": 128,
+    "reserve": 128
+  }
+}

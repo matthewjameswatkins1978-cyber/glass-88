@@ -1,5 +1,5 @@
 # Architecture reference — bootstrap normative subset
-Revision 0.1-draft. The following subset is deliberately small enough to validate before freezing extensions. All numeric constants are proposed decisions subject to design review; change via explicit versioning, never by accident.
+Revision 0.2-draft. The following subset is deliberately small enough to validate before freezing extensions. All numeric constants are proposed decisions subject to design review; change via explicit versioning, never by accident.
 
 ## Execution and representation
 Byte-addressed, little-endian; unsigned 16-bit words; signed two's-complement interpretation when specified. PC and addresses u32. Instruction words aligned to two bytes. R0 reads zero, writes discarded. R1–R31 wrap mod 65536. Register pair Pn is R(2n) low, R(2n+1) high; P0 reserved (R0 cannot store low). PC starts at ROM base, privileged boot context; other contexts parked. For scalar prototype all cores except core 0 parked on reset. Reset zeroes RAM, devices, GPRs, counters. No floating-point host dependence in baseline.
@@ -19,7 +19,7 @@ Byte-addressed, little-endian; unsigned 16-bit words; signed two's-complement in
 | F0005000 | F0005FFF | input/MIDI MMIO |
 | F0006000 | F0006FFF | AXIOM MMIO (absent initially) |
 | F0010000 | F0013FFF | RELAY slots (4 x 4 KiB) |
-| FFF80000 | FFFFFFFF | boot ROM (512 KiB) |
+| FFE00000 | FFFFFFFF | system ROM (2 MiB) |
 
 Unmapped addresses and absent RAM fault; no wrap across regions. 16-bit access requires 2-byte alignment; 32-bit bus transactions require 4-byte alignment. ROM writes fault. DMA addresses are validated against installed physical ranges and permissions; DMA cannot access private scratchpads until an explicit core-address descriptor extension. No executable MMIO.
 
@@ -58,4 +58,7 @@ Row-major tile IDs; x grows east, y south. Source-routed not needed: determinist
 Q1.15 signed multiply product exact in 32 bits; MAC accumulation signed 48 bits, saturating or wrapping only as named instruction specifies. Vector width eight u16 elements, lane mask explicit, lanes ordered low to high. AXIOM precision, rounding, NaN, exceptions and cost open. No host float results in conformance-critical device paths until fixed.
 
 ## Boot / protection
-M0 ROM image loaded by host; its bytes immutable and hashable. All external data recorded and consumed at tick boundaries. M0 trusted supervisor only; GLASS OS milestone requires user/supervisor mode, system-call/trap ABI, page/capability mapping and DMA isolation decision first. No guarantee of guest isolation until those tests pass.
+M0 ROM image loaded by host at 0xFFE00000; reset PC = 0xFFE00000. The ROM expansion changes the previous draft reset address; all fixtures must use the revisioned base. Its bytes are immutable and hashable. All external data recorded and consumed at tick boundaries. M0 trusted supervisor only; GLASS OS milestone requires user/supervisor mode, system-call/trap ABI, page/capability mapping and DMA isolation decision first. No guarantee of guest isolation until those tests pass.
+
+## Native-language co-design gate
+H16-0 remains the tiny scalar proving subset. It is **not** a sufficient general-purpose compiler target. Before a production FLINT backend or guest kernel, freeze an H16-1 extension and ABI together: full register access and address formation, byte loads/stores, indirect branch/call/return, stack convention, comparisons/shifts, traps/interrupt return, instruction-fetch and executable memory rules, ordering/atomics, protection and system-call convention. Define paired register alignment, caller/callee saves, argument/return layout, stack alignment, aggregate and MMIO rules, exact latency and fault semantics. Distinguish what needs an instruction from what is economical as a library. Prototype compiler-generated calling/stack and interrupt examples against the CPU oracle; do not change H16-0 encodings silently. See CODESIGN.md.
