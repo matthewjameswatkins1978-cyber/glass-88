@@ -1,0 +1,21 @@
+{
+  "revision": 1,
+  "alu": [
+    {"word":"2123","a":65535,"b":1,"expect":0},
+    {"word":"3123","a":0,"b":1,"expect":65535},
+    {"word":"4123","a":61680,"b":3855,"expect":0},
+    {"word":"5123","a":61680,"b":3855,"expect":65535},
+    {"word":"6123","a":65535,"b":65535,"expect":0},
+    {"word":"712F","a":0,"b":0,"expect":65535},
+    {"word":"81FF","a":0,"b":0,"expect":255},
+    {"word":"D123","a":65535,"b":2,"expect":65534},
+    {"word":"E122","a":32768,"b":0,"expect":49152},
+    {"word":"E121","a":32768,"b":0,"expect":16384}
+  ],
+  "illegal": ["0123","1121","9100","A100","E123","F000"],
+  "sample": [
+    {"first":-32768,"second":32767,"fraction":8388608,"expect":-1},
+    {"first":100,"second":200,"fraction":0,"expect":100},
+    {"first":100,"second":200,"fraction":8388608,"expect":150}
+  ]
+}
